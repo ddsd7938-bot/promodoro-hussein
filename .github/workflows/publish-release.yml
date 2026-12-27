@@ -1,0 +1,40 @@
+name: Publish Public Release (برومودورو — حسين علي)
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Actions run ID containing Android APK & iOS IPA artifacts'
+        required: true
+        default: '52102796425'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Download verified APK & IPA artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p artifacts
+          gh run download "${{ github.event.inputs.run_id }}" -R "${{ github.repository }}" -D artifacts
+          cp artifacts/promodoro-hussein-android-apk/app-release.apk promodoro-hussein.apk
+          cp artifacts/promodoro-hussein-ios-ipa/promodoro-hussein-ios-unsigned.ipa promodoro-hussein-ios-unsigned.ipa
+          ls -lh promodoro-hussein.apk promodoro-hussein-ios-unsigned.ipa
+
+      - name: Create or update public GitHub Release v1.0.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0.0 -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload v1.0.0 promodoro-hussein.apk promodoro-hussein-ios-unsigned.ipa --clobber -R "${{ github.repository }}"
+          else
+            gh release create v1.0.0 promodoro-hussein.apk promodoro-hussein-ios-unsigned.ipa \
+              -R "${{ github.repository }}" \
+              --target main \
+              --title "برومودورو — حسين علي v1.0.0" \
+              --notes "روابط التحميل المباشرة لتطبيق برومودورو (حسين علي) لأجهزة Android (.apk) وiPhone (.ipa)."
+          fi
