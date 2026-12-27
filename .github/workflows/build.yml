@@ -42,3 +42,29 @@ jobs:
         with:
           name: promodoro-hussein-ios-ipa
           path: promodoro-hussein-ios-unsigned.ipa
+
+  publish_release:
+    needs: [ build_android, build_ios_unsigned ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Create or update public GitHub Release v1.0.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp artifacts/promodoro-hussein-android-apk/app-release.apk promodoro-hussein.apk
+          cp artifacts/promodoro-hussein-ios-ipa/promodoro-hussein-ios-unsigned.ipa promodoro-hussein-ios-unsigned.ipa
+          if gh release view v1.0.0 -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload v1.0.0 promodoro-hussein.apk promodoro-hussein-ios-unsigned.ipa --clobber -R "${{ github.repository }}"
+          else
+            gh release create v1.0.0 promodoro-hussein.apk promodoro-hussein-ios-unsigned.ipa \
+              -R "${{ github.repository }}" \
+              --target "${{ github.sha }}" \
+              --title "برومودورو — حسين علي v1.0.0" \
+              --notes "روابط التحميل المباشرة لتطبيق برومودورو (حسين علي) لأجهزة Android (.apk) وiPhone (.ipa)."
+          fi
+
