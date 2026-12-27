@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">برومودورو</string>
+    <string name="blocker_service_desc">قفل التطبيقات المحددة تلقائياً أثناء جلسة التركيز في برومودورو وفتحها فور انتهاء الوقت</string>
+</resources>
